@@ -135,5 +135,111 @@ git push -u origin main
 
 これでGitHubのリポジトリにNext.jsのプロジェクトが追加されるはずですので、確認してみてください。
 
+## Twitter風の画面作成
+続いて、Twitter風の画面やレイアウトとするために、[shadcn/ui](https://ui.shadcn.com/)というサイトのコンポーネントをインストールします。
+このサイトから、一旦Avatar, Button, Card, Dialog, Input, Labelの６つのコンポーネントをインストールします。
+ターミナルから以下のコマンドを実行してください。
+
+```bash
+npx shadcn@latest add avatar button card dialog input label
+```
+
+そうすると、以下のようなメッセージが出力されます。
+"You need to create a components.json file to add components. Proceed?"という質問には"yes"と、"Which color would you like to use as the base color?"という質問には"Neutral"と回答しました。
+
+```bash
+✔ You need to create a components.json file to add components. Proceed? … yes
+✔ Preflight checks.
+✔ Verifying framework. Found Next.js.
+✔ Validating Tailwind CSS config. Found v4.
+✔ Validating import alias.
+✔ Which color would you like to use as the base color? › Neutral
+✔ Writing components.json.
+✔ Checking registry.
+✔ Updating CSS variables in app/globals.css
+✔ Installing dependencies.
+✔ Created 7 files:
+  - components/ui/avatar.tsx
+  - components/ui/button.tsx
+  - components/ui/card.tsx
+  - components/ui/dialog.tsx
+  - components/ui/input.tsx
+  - components/ui/label.tsx
+  - lib/utils.ts
+
+```
+
+これにより、componets/uiディレクトリないにコンポーネントに対応する６つのファイルが、libディレクトリないに"utils.ts"ファイルが作成されました。
+加えて、コンポーネントに必要な複数のライブラリが追加されました。
+
+これらを使用して、Twitter風のホーム画面を作成していきます。
+
+まず、shadcnのCardコンポーネントを使用して、Twitter風の投稿カードを作成します。
+app/page.tsxの内容を以下の内容に書き換えてください。
+
+```app/page.tsx
+import Image from "next/image";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Label } from "@/components/ui/label";
+import { MessageCircle, Heart } from "lucide-react";
+
+export default function Home() {
+  return (
+    <div className="w-2xl">
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <Avatar className="size-12">
+              <AvatarImage src="https://i.pravatar.cc" alt="user" />
+              <AvatarFallback>U</AvatarFallback>
+            </Avatar>
+            <div>
+              <Label>@test_user</Label>
+              <Label>テストユーザー</Label>
+            </div>
+            <CardDescription>2時間前</CardDescription>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <p>
+            Twitter風の投稿カード
+          </p>
+          
+          {/* 画像（オプション） */}
+          <Image
+            src="https://picsum.photos/seed/twitter-clone/600/400"
+            alt="投稿画像"
+            width={600}
+            height={400}
+            className="w-full h-auto"
+          />
+        </CardContent>
+        <CardFooter>
+          <div className="flex gap-6">
+            <MessageCircle className="size-5" />
+            <span className="text-sm">12</span>
+            <Heart className="size-5" />
+            <span className="text-sm">24</span>
+          </div>
+        </CardFooter>
+      </Card>
+    </div>
+  );
+}
+```
+
+これでTwitter風の投稿カードの原型ができました。
+簡単に説明します。
+<Image>は、Next.jsが提供している画像を最適化してくれるコンポーネントです。
+[Image Component](https://nextjs.org/docs/app/api-reference/components/image)
+<Card>, <Avatar>, <Label>は、shadcn/uiが提供しているコンポーネントです。
+<MessageCircle>, <Heart>は、Reactアプリケーション用のアイコンライブラリであるLucide Reactが提供するコンポーネントです。
+[Lucide React](https://lucide.dev/guide/packages/lucide-react)
+"className="で記述されている内容は、Tailwind CSSで定義されているCSSのクラスです。
+[Tailwind CSS](https://tailwindcss.com/)
+
+
+
 # バックエンド開発
 ## Ruby on Railsインストール
