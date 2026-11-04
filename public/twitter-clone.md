@@ -523,5 +523,117 @@ export default function Home() {
 
 上記のような内容とすることで、app/layout.tsxでは全てのページで共通の<Sidebar />と<SearchCard />を表示するように、そしてapp/page.tsxではこのページ特有の内容である<PostCard />を中央に表示するように設定できました。
 
+## プロフィールページ、設定ページを作成する
+現在サイドバーには「ホーム」「プロフィール」「設定」の三つの項目があります。
+この項目をクリックすると設定されたページに遷移するように、対応するページを作成し、またサイドバーの項目にリンクを設定したいと思います。
+
+プロフィールページ、設定ページを以下のように作成しました。
+
+```app/[username]/page.tsx
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Label } from "@/components/ui/label";
+import { PostCard } from "@/components/PostCard";
+
+interface ProfilePageProps {
+  params: Promise<{
+    username: string;
+  }>;
+}
+
+export default async function ProfilePage({ params }: ProfilePageProps) {
+  const { username } = await params;
+
+  // サンプルデータ（実際のアプリではAPIから取得）
+  // 現在はどのユーザーアカウントでも同じサンプルユーザーの情報を表示
+  const user = {
+    name: "サンプルユーザー",
+    bio: "これはプロフィールページです。",
+    created_at: "2024年1月1日",
+  };
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>プロフィール</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center gap-4">
+            <Avatar className="size-24">
+              <AvatarImage src="https://i.pravatar.cc?img=1" alt="user" />
+              <AvatarFallback>U</AvatarFallback>
+            </Avatar>
+            <div>
+              <Label className="text-2xl">{user.name}</Label>
+              <p className="text-gray-500">@{username}</p>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <div>
+              <Label>自己紹介</Label>
+              <p className="text-gray-700">{user.bio}</p>
+            </div>
+            <div>
+              <Label>登録日</Label>
+              <p className="text-gray-700">{user.created_at}</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      <PostCard />
+    </div>
+  );
+}
+
+```
+
+```app/settings/page.tsx
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+
+export default function SettingsPage() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>設定</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="username">ユーザー名</Label>
+          <Input id="username" defaultValue="サンプルユーザー" />
+        </div>
+        <div className="pt-4">
+          <Button>保存</Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+```
+
+プロフィールページ用のpage.tsxは"app/[username]"というディレクトリに格納しています。
+これにより、"/(任意の文字列)"のURLにアクセスすることで、その文字列をユーザー名として持つユーザーのプロフィールページに遷移できるようになります。
+例えば、"/sample_user"というURLにアクセスすると、usernameがsample_userのユーザーのプロフィールページに遷移します。
+（表示上は"@sample_user"と表示されますが、URLパスには"@"は含まれません）
+
+`[username]`といった記述方法によりルーティングを行うことは、Next.jsの"Dynamic Route"という機能によるものです。
+詳細については、[Dynamic Route](https://nextjs.org/docs/app/api-reference/file-conventions/dynamic-routes)の公式ドキュメントを参照してください。
+
+この`[username]`の部分に入力された実際のユーザーネームは、以下のコードによりコード内で使用することができます。
+
+```app/[username]/page.tsx
+export default async function ProfilePage({ params }: ProfilePageProps) {
+  const { username } = await params;
+  // username変数を使用してユーザー情報を取得する処理など
+  // ...
+}
+```
+
+続いて、この二つページに遷移するためのリンク、またボームのページに戻るためのリンクを作成します。
+
 # バックエンド開発
 ## Ruby on Railsインストール
